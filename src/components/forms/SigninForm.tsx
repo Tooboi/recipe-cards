@@ -8,34 +8,35 @@ import { isStandalone } from "@/lib/app-mode";
 import AppRedirectInput from "@/components/app/AppRedirectInput";
 import { doSocialLogin } from "../../app/actions/index.js";
 // import { revalidatePath } from "next/cache";
-// import { useState } from "react";
+import { useState } from "react";
 
 export default function SigninForm() {
   const router = useRouter();
 
-  async function onSubmit(event: {
-    preventDefault: () => void;
-    currentTarget: HTMLFormElement | undefined;
-  }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setBusy(true);
+    setError("");
     try {
-      const formData = new FormData(event.currentTarget);
-
-      const response = await doCredentialLogin(formData);
-
-      if (!!response.error) {
-        console.error(response.error);
+      const response = await doCredentialLogin(new FormData(event.currentTarget));
+      if (response?.error === "invalid") {
+        setError("That email and password don't match. Check them and try again.");
+      } else if (response?.error) {
+        setError("Sign-in isn't working right now. Please try again in a few minutes.");
       } else {
-        // revalidatePath("/");
-        // revalidatePath("/new-recipe");
-        // revalidatePath("/profile");
         router.refresh();
         // The installed app goes back to your recipes; the website to the homepage.
         router.replace(isStandalone() ? "/me" : "/");
+        return;
       }
     } catch (e) {
       console.error(e);
+      setError("Couldn't reach the server. Check your connection and try again.");
     }
+    setBusy(false);
   }
 
   return (
@@ -107,11 +108,17 @@ export default function SigninForm() {
               </div>
             </div>
 
+            {error && (
+              <p role="alert" className="mt-4 rounded-md border border-brand/40 bg-brand-soft px-3 py-2 text-sm text-ink">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              className="btn-brand my-6 w-full py-3 text-base"
+              disabled={busy}
+              className="btn-brand my-6 w-full py-3 text-base disabled:opacity-60"
             >
-              Sign In
+              {busy ? "Signing in…" : "Sign In"}
             </button>
           </form>
           <form className="flex flex-col gap-2" action={doSocialLogin}>
