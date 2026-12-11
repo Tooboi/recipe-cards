@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -12,16 +12,24 @@ import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import { ADS, adsEnabled } from "@/lib/ads";
 
-// Serif display face for titles, friendly sans for body copy.
-const display = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  style: ["normal", "italic"],
+// Fonts are bundled in ./fonts (open-source, via Fontsource) instead of downloaded from
+// Google at build time, so a Google Fonts hiccup can't break a deploy.
+// Serif display face for titles, friendly sans for body copy. Both are variable fonts.
+const display = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin-wght-normal.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/playfair-display-latin-wght-italic.woff2", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-display",
+  display: "swap",
 });
-const body = Source_Sans_3({
-  subsets: ["latin"],
+const body = localFont({
+  src: [
+    { path: "./fonts/source-sans-3-latin-wght-normal.woff2", weight: "200 900", style: "normal" },
+    { path: "./fonts/source-sans-3-latin-wght-italic.woff2", weight: "200 900", style: "italic" },
+  ],
   variable: "--font-body",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
