@@ -1,20 +1,16 @@
-// import { PrismaClient } from "@prisma/client"
+// Connects straight to MongoDB. (Prisma Accelerate was retired, so no edge client or
+// withAccelerate extension: DATABASE_URL must be the mongodb+srv:// connection string.)
+import { PrismaClient } from "@prisma/client";
 
-// const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-// export const prisma = globalForPrisma.prisma || new PrismaClient()
+// One client per server instance, reused across requests and hot reloads.
+const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === "production" ? ["error"] : ["warn", "error"],
+  });
 
-// if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
-
-import { PrismaClient } from '@prisma/client/edge';
-import { withAccelerate } from '@prisma/extension-accelerate';
-
-const prisma = new PrismaClient({
-  log: ['query', 'info', 'warn', 'error'],
-}).$extends(withAccelerate());
-
-const globalForPrisma = global as unknown as { prisma: typeof prisma };
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+globalForPrisma.prisma = prisma;
 
 export default prisma;

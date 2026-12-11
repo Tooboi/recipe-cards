@@ -1,6 +1,7 @@
 "use server";
 
 import { signIn, signOut } from "@/auth";
+import { AuthError } from "next-auth";
 
 export async function doSocialLogin(formData) {
   const action = formData.get("action");
@@ -20,16 +21,20 @@ export async function doLogout() {
 }
 
 export async function doCredentialLogin(formData) {
-  console.log("formData", formData);
-
+  // Never log formData here: it contains the password.
   try {
-    const response = await signIn("credentials", {
+    await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
       redirect: false,
     });
-    return response;
+    return { ok: true };
   } catch (err) {
-    throw err;
+    // Wrong email/password vs. something broken on our side (e.g. the database is down).
+    if (err instanceof AuthError && err.type === "CredentialsSignin") {
+      return { error: "invalid" };
+    }
+    console.error("[auth] credential sign-in failed", err);
+    return { error: "server" };
   }
 }

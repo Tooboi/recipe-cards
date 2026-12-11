@@ -36,10 +36,6 @@ export async function getUsers() {
       orderBy: {
         createdAt: "desc",
       },
-      cacheStrategy: {
-        ttl: 60, // Cache is fresh for 60 seconds
-        tags: ["users_list"], // Tag for cache invalidation
-      },
     });
 
     return users;
@@ -59,11 +55,6 @@ export async function getUserById(id: string) {
             createdAt: "desc",
           },
         },
-      },
-      cacheStrategy: {
-        ttl: 30, // Fresh for 30 seconds
-        swr: 60, // Then stale but acceptable for 60 more seconds
-        tags: [`user_${id}`], // User-specific tag
       },
     });
 
@@ -85,11 +76,6 @@ export async function getUserByEmail(email: string) {
       Recipe: {
         orderBy: { createdAt: "desc" },
       },
-    },
-    cacheStrategy: {
-      ttl: 30,
-      swr: 60,
-      tags: [`user_${email}`],
     },
   });
 
